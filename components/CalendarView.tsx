@@ -27,6 +27,20 @@ interface CalendarViewProps {
 }
 
 
+// --- Conflits d'horaire : exceptions ---
+const normText = (v?: string) =>
+  (v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+// Livraison = étiquette 📦 dans les notes, ou titre qui commence par « Livraison »
+const isDeliveryTask = (t: Task) =>
+  !!t.notes?.startsWith('📦 Livraison') || normText(t.title).startsWith('livraison');
+
+// Fournisseurs sans conflit possible : fenêtres (nom ou métier) et compagnies de livraison
+const isNoConflictSupplier = (s: Supplier) =>
+  normText(s.name).includes('fenetre')
+  || normText(s.trade).includes('fenetre')
+  || normText(s.name).startsWith('livraison');
+
 export const CalendarView: React.FC<CalendarViewProps> = ({
   projects,
   suppliers,
@@ -316,7 +330,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     const foundConflicts: Conflict[] = [];
     // Ignorer les tâches de chantiers terminés ou supprimés
     const liveProjectIds = new Set(projects.filter(p => p.status !== 'completed').map(p => p.id));
-    const tasksToCheck = tasks.filter(t => liveProjectIds.has(t.projectId));
+    // Ignorer les livraisons et les fournisseurs de fenêtres : ils ne font que livrer
+    // et ont plusieurs équipes, donc jamais de conflit d'horaire.
+    const noConflictSupplierIds = new Set(suppliers.filter(isNoConflictSupplier).map(s => s.id));
+    const tasksToCheck = tasks.filter(t =>
+      liveProjectIds.has(t.projectId)
+      && !isDeliveryTask(t)
+      && !noConflictSupplierIds.has(t.supplierId)
+    );
 
     for (let i = 0; i < tasksToCheck.length; i++) {
       for (let j = i + 1; j < tasksToCheck.length; j++) {

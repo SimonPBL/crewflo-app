@@ -19,6 +19,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.2.9',
+    date: '2026-11-26',
+    title: "Pas de conflit d'horaire pour les livraisons et les fenêtres",
+    changes: [
+      { type: 'fix', description: "Les livraisons ne déclenchent plus d'alerte de conflit d'horaire, même si le même fournisseur livre à deux chantiers le même jour" },
+      { type: 'fix', description: "Les fournisseurs de fenêtres (ex. Fenêtres ULTIMA) n'ont plus de conflit d'horaire : ils ne font que livrer et ont plusieurs équipes" },
+    ],
+  },
+  {
     version: '2.2.8',
     date: '2026-10-07',
     title: 'Chantiers terminés cachés du calendrier global',
